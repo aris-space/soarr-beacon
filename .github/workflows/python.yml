@@ -46,6 +46,11 @@ jobs:
       - name: Test
         run: uv run pytest
 
+      - name: Command line
+        run: |
+          uv run soarr-beacon --version
+          uv run soarr-beacon decode --file ../test-vectors/valid/001.hex
+
       - name: Test vectors are up to date
         working-directory: .
         run: |
