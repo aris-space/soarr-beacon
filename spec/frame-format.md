@@ -18,14 +18,16 @@ frame holds exactly one beacon.
 | 0 | 6 | [TM primary header](#tm-primary-header) |
 | 6 | 8 | [TM secondary header](#tm-secondary-header): callsign |
 | 14 | 6 | [Security header](#security-header) |
-| 20 | 4 | [Encapsulation packet header](#encapsulation-packet-header) |
-| 24 | 4 | [CSP header](#csp-header) |
-| 28 | up to 177 or 400 | [Protobuf message](#protobuf-message): the beacon data |
+| 20 | 2 or 4 | [Encapsulation packet header](#encapsulation-packet-header) |
+| 22 or 24 | 4 | [CSP header](#csp-header) |
+| 26 or 28 | up to 179 or 400 | [Protobuf message](#protobuf-message): the beacon data |
 | | rest | Fill: bytes `E0` |
 | 205 or 428 | 16 | [MAC](#mac) |
 | 221 or 444 | 2 | [FECF](#fecf): checksum |
 
-The headers, MAC and FECF take 46 bytes.
+The headers, MAC and FECF take 44 bytes, or 46 with the 4-byte encapsulation
+header. The first offset applies to the 2-byte header, which every beacon uses
+whose protobuf message has at most 249 bytes.
 
 ## TM primary header
 
@@ -63,18 +65,21 @@ CCSDS 355.0-B-2 (SDLS). The beacon is authenticated but not encrypted.
 
 ## Encapsulation packet header
 
-CCSDS 133.1-B. The satellite always uses the 4-byte form of this header.
+CCSDS 133.1-B-3. The satellite uses the smallest header that fits: 2 bytes if the
+whole packet has at most 255 bytes, i.e. the protobuf message at most 249 bytes,
+otherwise 4 bytes. Bits 6–7 of the first byte tell which.
 
 | Bits | Field | Value |
 |---|---|---|
 | 3 | Packet version | 7 |
-| 3 | Protocol ID | 7 |
-| 2 | Length of length | 2: a 2-byte length field follows |
-| 4 | User defined | 0 |
-| 4 | Protocol ID extension | 0 |
-| 16 | Packet length | this header + CSP header + protobuf message |
+| 3 | Protocol ID | 7: mission-specific data |
+| 2 | Length of length | 1: 2-byte header; 2: 4-byte header |
+| 4 | User defined | 0, only in the 4-byte header |
+| 4 | Protocol ID extension | 0, only in the 4-byte header |
+| 8 or 16 | Packet length | this header + CSP header + protobuf message |
 
-The length of the protobuf message is therefore the packet length minus 8.
+The first byte is therefore `FD` or `FE`. The length of the protobuf message is
+the packet length minus the header minus 4.
 
 ## CSP header
 
@@ -144,17 +149,17 @@ are invented.
 
 ```
 15 52 07 05 98 00 07 48 42 39 48 53 4C 55 00 01 00 00 00 2A
-FE 00 00 55 82 AA 28 00 0A 0F 08 A0 8D 06 10 02 18 01 20 90
-1C 28 0F 30 0F 12 11 08 88 27 10 03 20 A1 03 28 E8 39 38 AE
-03 40 C1 01 1A 14 08 E8 39 10 EF 01 1A 05 B6 02 00 A7 02 22
-03 AA 01 17 30 05 22 09 12 05 F4 03 83 02 5A 20 01 2A 06 08
-01 10 6D 28 07 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0
+FD 53 82 AA 28 00 0A 0F 08 A0 8D 06 10 02 18 01 20 90 1C 28
+0F 30 0F 12 11 08 88 27 10 03 20 A1 03 28 E8 39 38 AE 03 40
+C1 01 1A 14 08 E8 39 10 EF 01 1A 05 B6 02 00 A7 02 22 03 AA
+01 17 30 05 22 09 12 05 F4 03 83 02 5A 20 01 2A 06 08 01 10
+6D 28 07 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0
 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0
 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0
 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0
 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0 E0
-E0 E0 E0 E0 E0 B2 47 6C 12 DC F1 9C 77 DA B6 F5 2D BC 0E 25
-FD 09 B1
+E0 E0 E0 E0 E0 CD 53 4B A3 28 1E CA 9B DA C7 8E 5A 31 B1 CF
+99 7A 72
 ```
 
 | Offset | Bytes | Meaning |
@@ -167,12 +172,12 @@ FD 09 B1
 | 7 | `48 42 39 48 53 4C 55` | `HB9HSLU` |
 | 14 | `00 01` | SPI 1 |
 | 16 | `00 00 00 2A` | Anti-replay counter 42 |
-| 20 | `FE 00 00 55` | Encapsulation packet of 85 bytes, so 77 bytes of protobuf |
-| 24 | `82 AA 28 00` | CSP: priority 2, from address 1 port 40 to address 10 port 40 |
-| 28 | `0A 0F … 28 07` | Protobuf message, see below |
-| 105 | `E0 … E0` | 100 bytes of fill |
-| 205 | `B2 47 6C 12 DC F1 9C 77 DA B6 F5 2D BC 0E 25 FD` | MAC |
-| 221 | `09 B1` | FECF |
+| 20 | `FD 53` | Encapsulation packet of 83 bytes with a 2-byte header, so 77 bytes of protobuf |
+| 22 | `82 AA 28 00` | CSP: priority 2, from address 1 port 40 to address 10 port 40 |
+| 26 | `0A 0F … 28 07` | Protobuf message, see below |
+| 103 | `E0 … E0` | 102 bytes of fill |
+| 205 | `CD 53 4B A3 28 1E CA 9B DA C7 8E 5A 31 B1 CF 99` | MAC |
+| 221 | `7A 72` | FECF |
 
 The protobuf message:
 
