@@ -12,7 +12,7 @@ Values marked **TBD** are still open, and **preliminary** ones may change.
 | Frequency | 437.065 MHz | 437.065 MHz | 2403.025 MHz | 2403.025 MHz |
 | Modulation | FSK | FSK | BPSK | BPSK |
 | Baud rate | 1200 Bd | 9600 Bd | 600 Bd | 1200 Bd |
-| Deviation | ±900 Hz | ±3 kHz | – | – |
+| Deviation | ±900 Hz | ±4.8 kHz | – | – |
 | Differential precoding | no | no | yes (NRZ-M) | yes (NRZ-M) |
 | Frame | 223 B | 446 B | 223 B | 446 B |
 | Reed-Solomon interleaving | 1 | 2 | 1 | 2 |
@@ -24,9 +24,13 @@ the same frames.
 
 The frequencies are the centres of the bands. On UHF, the satellite may send
 on an offset from the centre; that is TBD. The modulation index h is 1.5 at
-1200 Bd and 0.625 at 9600 Bd (deviation = h × baud rate / 2). The deviations
-are preliminary: they may change to the exact values of the transceiver on the
-COM board.
+1200 Bd and 1 at 9600 Bd (deviation = h × baud rate / 2). The deviations are
+preliminary: they may change to the exact values of the transceiver on the COM
+board.
+
+The necessary bandwidth (ITU-R SM.1138) of the UHF signals is 3.4 kHz at
+1200 Bd and 21.1 kHz at 9600 Bd. The 9600 Bd signal needs an emission
+bandwidth wider than 20 kHz (TBD, depends on the frequency coordination).
 
 ## When the satellite sends what
 
@@ -92,7 +96,7 @@ and never more than about half the baud rate. Correct the Doppler shift, and kee
 | Signal | Largest frequency error |
 |---|---|
 | UHF safe, 1200 Bd | about ±600 Hz |
-| UHF nominal, 9600 Bd | about ±2.9 kHz |
+| UHF nominal, 9600 Bd | about ±3.8 kHz |
 
 At 437 MHz, an error of 1 ppm in the satellite's oscillator alone is 437 Hz:
 tune to the frequency the satellite actually sends on, not the nominal one.
