@@ -59,9 +59,9 @@ a draft until the server exists.
 import soarr_beacon
 
 beacon = soarr_beacon.decode(frame)  # bytes, as gr-satellites outputs them
-beacon.beacon_type                   # "safe", "com", "eps", "adcs", "ampay", "cdh"
-beacon.payload["eps"]["vbat"]        # 7400 (mV)
-beacon.to_dict()                     # everything, for JSON
+beacon.beacon_type  # "safe", "com", "eps", "adcs", "ampay", "cdh"
+beacon.payload["eps"]["vbat"]  # 7400 (mV)
+beacon.to_dict()  # everything, for JSON
 
 result = soarr_beacon.verify(frame, key, last_counter=41)
 result.mac_ok, result.replay
