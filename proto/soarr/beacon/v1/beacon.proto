@@ -1,4 +1,8 @@
-// SOARR beacon schema, draft generated from SOARR_Beacon_Fields.xlsx (20 Dec 2026).
+// SOARR beacon schema.
+//
+// "Bits:" lists a bitfield's bits by number, bit 0 being the least significant.
+// Proto3 leaves out fields that are zero: an absent field reads as 0.
+//
 // Pre-release: field numbers may still change until v1.0.0 is tagged.
 syntax = "proto3";
 
@@ -30,22 +34,22 @@ enum SysFaultSrc {
   SYS_FAULT_SRC_CDH = 6;
 }
 
-// Values TBD (see the Reference sheet).
+// TODO: values TBD (SatNOGS COMMS reset reasons).
 enum ComResetCause {
   COM_RESET_CAUSE_UNSPECIFIED = 0;
 }
 
-// Values TBD (see the Reference sheet).
+// TODO: values TBD (P31u manual).
 enum EpsBatMode {
   EPS_BAT_MODE_UNSPECIFIED = 0;
 }
 
-// Values TBD (see the Reference sheet).
+// TODO: values TBD (P31u manual).
 enum EpsResetCause {
   EPS_RESET_CAUSE_UNSPECIFIED = 0;
 }
 
-// Values TBD (see the Reference sheet).
+// TODO: values TBD (ADCS team).
 enum AdcsMode {
   ADCS_MODE_UNSPECIFIED = 0;
 }
@@ -57,7 +61,7 @@ enum AmpayMode {
   AMPAY_MODE_RFFULL = 3;
 }
 
-// Values TBD (see the Reference sheet).
+// TODO: values TBD (P31u manual).
 enum EpsExtPptMode {
   EPS_EXT_PPT_MODE_UNSPECIFIED = 0;
 }
@@ -77,17 +81,19 @@ enum AmpayExtResetCause {
 message Sys {
   // Onboard time. Unit: s. Epoch TBD. 0 = not set.
   uint32 time = 1;
-  // System mode. See Reference.
+  // System mode.
   SysMode mode = 2;
-  // Why safe mode was entered. 0 when not in safe mode. See Reference.
+  // Why safe mode was entered. NONE when not in safe mode.
   SysSafeCause safe_cause = 3;
   // Time in the current mode. Unit: s.
   uint32 mode_time = 4;
-  // Antenna deployment bitfield. See Reference.
+  // Antenna deployment bitfield.
+  // Bits: 0 ANT1_DEPLOYED, 1 ANT2_DEPLOYED, 2 ANT3_DEPLOYED, 3 ANT4_DEPLOYED.
   uint32 flags = 5;
-  // Freshness of each subsystem block. Bit clear = block stale or missing. See Reference.
+  // Freshness of each subsystem block. Bit clear = block stale or missing.
+  // Bits: 0 COM, 1 EPS, 2 ADCS, 3 AMPAY, 4 CDH.
   uint32 valid = 6;
-  // Subsystem of the last fault. 0 = no fault since boot. See Reference.
+  // Subsystem of the last fault. NONE = no fault since boot.
   SysFaultSrc fault_src = 7;
   // Error code of the last fault. Signed errno.
   sint32 fault_code = 8;
@@ -103,9 +109,12 @@ message Com {
   uint32 uptime = 1;
   // COM boot count.
   uint32 boots = 2;
-  // Cause of the last COM reset. See Reference.
+  // Cause of the last COM reset.
   ComResetCause reset_cause = 3;
-  // Power enables, power-good and PA alarms. See Reference.
+  // Power enables, power-good and PA alarms.
+  // Bits: 0 RF_5V_EN, 1 CAN1_EN, 2 CAN1_LOW_PWR, 3 CAN2_EN, 4 CAN2_LOW_PWR,
+  // 5 UHF_EN, 6 SBAND_EN, 7 RF_5V_PGOOD, 8 UHF_PGOOD, 9 SBAND_PGOOD,
+  // 10 UHF_PA_ALERT, 11 SBAND_PA_ALERT.
   uint32 flags = 4;
   // Input voltage. Unit: mV.
   uint32 vin = 5;
@@ -131,25 +140,30 @@ message Eps {
   repeated uint32 ipanel = 3;
   // Battery pack temperatures. Unit: 0.1 °C. 2 values, BP4 sensors.
   repeated sint32 bat_temp = 4;
-  // Battery mode. See Reference.
+  // Battery mode.
   EpsBatMode bat_mode = 5;
   // Switched outputs on/off. Bit n = output n.
   uint32 outputs = 6;
   // Latch-ups, all outputs. Sum over outputs. Saturates at 65535.
   uint32 latchups = 7;
-  // Cause of the last EPS reset. See Reference.
+  // Cause of the last EPS reset.
   EpsResetCause reset_cause = 8;
-  // Time left on the ground watchdog. Unit: min. Open: confirm the "dedicated watchdog" is the P31u ground watchdog.
+  // Time left on the ground watchdog. Unit: min.
+  // TODO: confirm that this is the P31u ground watchdog.
   uint32 gnd_wdt = 9;
 }
 
 // ADCS block.
 message Adcs {
-  // ADCS mode. See Reference.
+  // ADCS mode.
   AdcsMode mode = 1;
   // Body angular rate. Unit: 0.01 °/s. 3 values, X Y Z. Range ±327 °/s.
   repeated sint32 rate = 2;
-  // Sensor health and selection. See Reference.
+  // Sensor health and selection.
+  // Bits: 0 SENSOR_0_HEALTHY, 1 SENSOR_1_HEALTHY, 2 SENSOR_2_HEALTHY,
+  // 3 SENSOR_3_HEALTHY, 4 SENSOR_4_HEALTHY, 5 SENSOR_5_HEALTHY,
+  // 6 SENSOR_6_HEALTHY, 7 SENSOR_7_HEALTHY, 8 SENSOR_8_HEALTHY,
+  // 9 SENSOR_9_HEALTHY, 10 MAG_IN_USE, 11 GYRO_IN_USE.
   uint32 sensors = 3;
   // Magnetorquers active.
   bool mtq_on = 4;
@@ -157,15 +171,20 @@ message Adcs {
 
 // AmPay block.
 message Ampay {
-  // AmPay mode. See Reference.
+  // AmPay mode.
   AmpayMode mode = 1;
   // AmPay PA temperature. Unit: 0.1 °C. Valid only with ampay.valid bit 0.
   sint32 pa_temp = 2;
   // Uplinks decoded since boot. Decoded EPP/CSP uplinks, not command successes. Valid only with ampay.valid bit 1.
   uint32 uplinks = 3;
-  // Subsystems reporting a fault. Bit n-1 = AmPay subsystem n. Valid only with ampay.valid bit 2. See Reference.
+  // Subsystems reporting a fault. Valid only with ampay.valid bit 2.
+  // Bits: 0 COLLECTION, 1 MODE, 2 POWER, 3 BUS, 4 CAN_A, 5 CAN_B, 6 UHF_SWITCH,
+  // 7 SBAND_SWITCH, 8 CLOCK, 9 MIXER_1, 10 MIXER_2, 11 MIXER_3, 12 RAIL_3V3_RF,
+  // 13 RAIL_5V_RF, 14 RAIL_3V3_DIG, 15 STM32_TEMPERATURE, 16 PA_TEMPERATURE,
+  // 17 AGC, 18 CCSDS.
   uint32 faults = 4;
-  // Validity of the AmPay values. See Reference.
+  // Validity of the AmPay values.
+  // Bits: 0 PA_TEMP, 1 UPLINKS, 2 FAULTS.
   uint32 valid = 5;
 }
 
@@ -173,21 +192,21 @@ message Ampay {
 message ComExt {
   // Firmware revision. Short git hash.
   fixed32 fw_rev = 1;
-  // 3.3 V digital rail current. Unit: mA. Was pwr.measurements.d_3v3_current.
+  // 3.3 V digital rail current. Unit: mA.
   uint32 i3v3 = 2;
-  // 5 V RF rail current. Unit: mA. Was pwr.measurements.rf_5v_current.
+  // 5 V RF rail current. Unit: mA.
   uint32 irf5v = 3;
-  // Power from the EMC1702 monitor. Unit: mW. Was pwr.measurements.emc1702_power.
+  // Power from the EMC1702 monitor. Unit: mW.
   uint32 p_emc = 4;
-  // Power through the eFuses. Unit: mW. Was pwr.measurements.efuses_power.
+  // Power through the eFuses. Unit: mW.
   uint32 p_efuse = 5;
   // PCB temperature. Unit: 0.1 °C.
   sint32 pcb_temp = 6;
   // S-band PA temperature. Unit: 0.1 °C.
   sint32 sband_temp = 7;
-  // Set TX power. Unit: dBm. Added.
+  // Set TX power. Unit: dBm.
   sint32 tx_pwr = 8;
-  // Frames sent since boot. Added.
+  // Frames sent since boot.
   uint32 tx_cnt = 9;
   // RAM usage. Unit: %.
   uint32 ram = 10;
@@ -213,11 +232,11 @@ message EpsExt {
   uint32 boots = 8;
   // Resets by the I2C watchdog.
   uint32 i2c_resets = 9;
-  // Resets by the ground watchdog. Was "dedicated watchdog reboots".
+  // Resets by the ground watchdog.
   uint32 gnd_resets = 10;
   // Resets by the CSP watchdogs.
   uint32 csp_resets = 11;
-  // Power point tracking mode. See Reference.
+  // Power point tracking mode.
   EpsExtPptMode ppt_mode = 12;
 }
 
@@ -225,9 +244,9 @@ message EpsExt {
 message AdcsExt {
   // Firmware revision. Short git hash.
   fixed32 fw_rev = 1;
-  // Time since ADCS boot. Unit: s. Replaces "Timestamp: last reboot".
+  // Time since ADCS boot. Unit: s.
   uint32 uptime = 2;
-  // Attitude estimate (quaternion). 4 values, w x y z, scaled by 10000. Added.
+  // Attitude estimate (quaternion). 4 values, w x y z, scaled by 10000.
   repeated sint32 q = 3;
   // Magnetometer. Unit: 10 nT. 3 values, X Y Z.
   repeated sint32 mag = 4;
@@ -245,13 +264,22 @@ message AdcsExt {
 message AmpayExt {
   // Firmware revision. Short git hash.
   fixed32 fw_rev = 1;
-  // Time since AmPay boot. Unit: s. Was verbose_beacon.data.uptime_s.
+  // Time since AmPay boot. Unit: s.
   uint32 uptime = 2;
   // Snapshot age when encoded. Unit: ms. Excludes transport delay.
   uint32 age = 3;
-  // Operating-state bitfield. Use with ampay_ext.valid bit 10 (SNAPSHOT_FRESH). See Reference.
+  // Operating-state bitfield. Use with ampay_ext.valid bit 10 (SNAPSHOT_FRESH).
+  // Bits: 0 CLOCK_POWER, 1 TRANSCEIVER_POWER, 2 RF_5V_POWER, 3 PA_ENABLED,
+  // 4 BUS_CONNECTED, 5 CAN_A_SILENT, 6 CAN_B_SILENT, 7 CAN_A_FAULT,
+  // 8 CAN_B_FAULT, 9 UHF_EXTERNAL, 10 SBAND_EXTERNAL, 11 CLOCK_ACTIVE,
+  // 12 PLLA_LOCKED, 13 PLLB_LOCKED, 14 CLK0_ENABLED, 15 CLK1_ENABLED,
+  // 16 CLK2_ENABLED, 17 CLK3_ENABLED, 18 CLK4_ENABLED, 19 MIXER1_ENABLED,
+  // 20 MIXER2_ENABLED, 21 MIXER3_ENABLED, 22 MIXER1_LOCKED, 23 MIXER2_LOCKED,
+  // 24 MIXER3_LOCKED.
   uint32 state = 4;
-  // Validity of the detail values. See Reference.
+  // Validity of the detail values.
+  // Bits: 0 POWER, 1 BUS, 2 CAN_A, 3 CAN_B, 4 UHF_SWITCH, 5 SBAND_SWITCH,
+  // 6 CLOCK, 7 MIXER_1, 8 MIXER_2, 9 MIXER_3, 10 SNAPSHOT_FRESH.
   uint32 valid = 5;
   // Rail voltages. Unit: mV. 3 values: 3V3_RF, 5V_RF, 3V3_DIG. Absent = no fresh sample.
   repeated uint32 rail_v = 6;
@@ -267,9 +295,9 @@ message AmpayExt {
   sint32 agc_det = 11;
   // STM32 die temperature. Unit: 0.1 °C.
   sint32 mcu_temp = 12;
-  // Error code per subsystem. 19 values, subsystem 1-19. 0 = no fault. Signed errno.
+  // Error code per subsystem. 19 values, in the bit order of Ampay.faults. 0 = no fault. Signed errno.
   repeated sint32 fault_err = 13;
-  // Cause of the last AmPay reset. See Reference.
+  // Cause of the last AmPay reset.
   AmpayExtResetCause reset_cause = 14;
   // PA enable state. Control state, not measured RF output.
   bool pa_en = 15;
