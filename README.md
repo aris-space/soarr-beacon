@@ -39,8 +39,8 @@ Frequencies are still to be announced.
 | [`spec/frame-format.md`](spec/frame-format.md) | What is in a frame, with an example | Draft |
 | [`spec/fields.md`](spec/fields.md) | Every beacon field, with unit and meaning | Draft |
 | `spec/satyaml/` | Configuration file for gr-satellites | Planned |
-| `python/` | Decoder: library and command line | Planned |
-| `test-vectors/` | Example frames with their decoded values | Planned |
+| [`python/`](python/) | Decoder library: `decode()` and `verify()` | Draft; command line planned |
+| [`test-vectors/`](test-vectors/) | Example frames with their decoded values | Draft |
 | [`tools/`](tools/) | Scripts used to maintain this repository | |
 | [`docs/adr/`](docs/adr/) | Design decisions | |
 
@@ -49,12 +49,16 @@ Frequencies are still to be announced.
 Edit [`beacon.proto`](proto/soarr/beacon/v1/beacon.proto) and, for arrays and
 8/16-bit integers, [`beacon.options`](proto/soarr/beacon/v1/beacon.options).
 Then, using [uv](https://docs.astral.sh/uv/), check that every beacon still fits
-in its frame and update the field list:
+in its frame, and update the generated files and the test vectors:
 
 ```
 uv run tools/budget.py
 uv run tools/gen_fields_doc.py
+uv run tools/gen_descriptor.py
+uv run --project python --with grpcio-tools==1.86.1 tools/make_vectors.py
 ```
+
+CI fails if any of them is out of date.
 
 Branch from `dev` and open a pull request into `dev`.
 

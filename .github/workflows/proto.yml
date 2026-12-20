@@ -1,5 +1,5 @@
-# Checks the beacon schema: lint, size of every beacon, that the field list is
-# up to date, and that the Python and nanopb code generated from it builds.
+# Checks the beacon schema: lint, size of every beacon, that the files
+# generated from it are up to date, and that the Python and nanopb code generated from it builds.
 name: proto
 
 on:
@@ -49,15 +49,18 @@ jobs:
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git#branch=main,subdir=proto"
 
       - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          cache-dependency-glob: tools/*.py
 
       - name: Size budget
         run: uv run tools/budget.py
 
-      - name: Field list is up to date
+      - name: Generated files are up to date
         run: |
           uv run tools/gen_fields_doc.py
-          git diff --exit-code spec/fields.md || {
-            echo "::error::Run 'uv run tools/gen_fields_doc.py' and commit spec/fields.md."
+          uv run tools/gen_descriptor.py
+          git diff --exit-code spec/fields.md python/src/soarr_beacon/_gen || {
+            echo "::error::Run tools/gen_fields_doc.py and tools/gen_descriptor.py, then commit."
             exit 1
           }
 

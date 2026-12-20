@@ -10,8 +10,9 @@ Run it with `uv run tools/gen_fields_doc.py` after changing the schema.
 import re
 from pathlib import Path
 
-from budget import PACKAGE, compile_schema, load_options, load_pool
 from google.protobuf.descriptor_pb2 import FieldDescriptorProto as Field
+
+from budget import PACKAGE, compile_schema, load_options, load_pool
 
 OUTPUT = Path(__file__).resolve().parents[1] / "spec" / "fields.md"
 

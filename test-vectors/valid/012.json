@@ -1,0 +1,41 @@
+{
+  "frame_length": 446,
+  "fecf_ok": true,
+  "headers": {
+    "scid": 341,
+    "vcid": 1,
+    "mc_count": 18,
+    "vc_count": 16,
+    "first_header_pointer": 0,
+    "callsign": "HB9HSLU",
+    "spi": 1,
+    "counter": 53
+  },
+  "packet_header_length": 2,
+  "csp": {
+    "priority": 2,
+    "source": 1,
+    "destination": 10,
+    "destination_port": 40,
+    "source_port": 40,
+    "flags": 0
+  },
+  "beacon_type": "cdh",
+  "mode": 127,
+  "payload": {
+    "sys": {
+      "time": 4294967295,
+      "mode": 127,
+      "safe_cause": 127,
+      "mode_time": 4294967295,
+      "flags": 255,
+      "valid": 255,
+      "fault_src": 127,
+      "fault_code": -32768,
+      "fault_time": 4294967295,
+      "errors": 65535
+    },
+    "cdh_ext": {}
+  },
+  "warnings": []
+}
