@@ -1,0 +1,145 @@
+# Builds the release files: Python wheel and sdist, nanopb C files, test
+# vectors and the specification as PDF.
+#
+# - Tag v*: builds them and attaches them to a DRAFT GitHub release, which a
+#   maintainer reviews and publishes by hand. Nothing goes to PyPI.
+# - Pull request that changes the release build, or started by hand: a dry
+#   run. The files are kept as a workflow artifact; no release is made.
+# See docs/releasing.md.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tools/build_spec_pdf.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GRPCIO_TOOLS: grpcio-tools==1.86.1
+  NANOPB: 0.4.9.3
+  PANDOC: "3.15"
+  TYPST: v0.15.1
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          cache-dependency-glob: python/uv.lock
+
+      # On a tag, the tag must be the package version: v0.1.0 for 0.1.0,
+      # v0.1.0-rc1 for 0.1.0rc1. A dry run is named after the commit.
+      - name: Version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          package=$(uv run --no-project --with packaging python -c "
+          import tomllib; from packaging.version import Version
+          print(Version(tomllib.load(open('python/pyproject.toml', 'rb'))['project']['version']))")
+          if [ "$REF_TYPE" = tag ]; then
+            tag=$(uv run --no-project --with packaging python -c "
+          import sys; from packaging.version import Version; print(Version(sys.argv[1]))" "${TAG#v}")
+            if [ "$tag" != "$package" ]; then
+              echo "::error::Tag $TAG is version $tag, but python/pyproject.toml says $package."
+              exit 1
+            fi
+            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$package+${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Python package
+        run: uv build python --out-dir dist
+
+      - name: nanopb C files
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          name="soarr-beacon-nanopb-$VERSION"
+          mkdir -p "build/$name"
+          uv run --no-project --with "nanopb==$NANOPB" --with "$GRPCIO_TOOLS" \
+            nanopb_generator -I proto -D "build/$name" soarr/beacon/v1/beacon.proto
+          cp proto/soarr/beacon/v1/beacon.proto proto/soarr/beacon/v1/beacon.options \
+            "build/$name/soarr/beacon/v1/"
+          cp LICENSE "build/$name/"
+          cat > "build/$name/README.txt" <<EOF
+          SOARR beacon schema $VERSION, generated with nanopb $NANOPB.
+          Build beacon.pb.c with the nanopb runtime (pb.h, pb_encode.c, ...) of
+          the same version: https://github.com/nanopb/nanopb/tree/nanopb-$NANOPB
+          EOF
+          (cd build && zip -qr "../dist/$name.zip" "$name")
+
+      - name: Test vectors
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: zip -qr "dist/soarr-beacon-test-vectors-$VERSION.zip" test-vectors
+
+      - name: Install pandoc and Typst
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$PANDOC" -R jgm/pandoc -p "pandoc-$PANDOC-1-amd64.deb" -D /tmp
+          sudo dpkg -i "/tmp/pandoc-$PANDOC-1-amd64.deb"
+          gh release download "$TYPST" -R typst/typst -p typst-x86_64-unknown-linux-musl.tar.xz -D /tmp
+          tar -xJf /tmp/typst-x86_64-unknown-linux-musl.tar.xz -C /tmp
+          sudo install /tmp/typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
+          pandoc --version | head -1
+          typst --version
+
+      - name: Specification PDF
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          REF: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: |
+          python3 tools/build_spec_pdf.py "dist/soarr-beacon-spec-$VERSION.pdf" \
+            --version "$VERSION" --ref "$REF"
+
+      - name: List the files
+        run: ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: draft release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: dist
+
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          prerelease=""
+          case "$VERSION" in 0.*|*-*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
+            --draft $prerelease --verify-tag --generate-notes \
+            --title "soarr-beacon $VERSION"
