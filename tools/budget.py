@@ -23,9 +23,11 @@ PROTO_ROOT = Path(__file__).resolve().parents[1] / "proto"
 PROTO = "soarr/beacon/v1/beacon.proto"
 PACKAGE = "soarr.beacon.v1"
 
-# TM headers 6 + 8, SDLS header 6, encapsulation 4, CSP 4, MAC 16, FECF 2.
-OVERHEAD = 46
-ROOM = {"safe": 223 - OVERHEAD, "nominal": 446 - OVERHEAD}
+# Room for the encapsulation packet: frame - TM headers 6 + 8 - SDLS header 6
+# - MAC 16 - FECF 2. The packet holds its header, the CSP header and the
+# protobuf message.
+PACKET_ROOM = {"safe": 223 - 38, "nominal": 446 - 38}
+CSP_HEADER = 4
 
 # Beacon -> frame and the blocks it carries.
 BEACONS = {
@@ -38,6 +40,20 @@ BEACONS = {
 }
 
 INT_BITS = {"IS_8": 8, "IS_16": 16, "IS_32": 32}
+
+
+def packet_header(size):
+    """Encapsulation header for a protobuf message of this size: the smallest
+    that fits (CCSDS 133.1-B-3 table 4-2)."""
+    return 2 if 2 + CSP_HEADER + size <= 255 else 4
+
+
+def room(frame):
+    """The largest protobuf message that fits in a frame."""
+    largest = PACKET_ROOM[frame] - 2 - CSP_HEADER
+    if packet_header(largest) == 2:
+        return largest
+    return max(255 - 2 - CSP_HEADER, PACKET_ROOM[frame] - 4 - CSP_HEADER)
 
 
 def fail(message):
@@ -121,10 +137,10 @@ def main():
         for block in blocks:
             getattr(beacon, block).SetInParent()  # sends an empty block too
             fill(getattr(beacon, block), options)
-        size, room = beacon.ByteSize(), ROOM[frame]
-        all_fit &= size <= room
-        verdict = "OK" if size <= room else "TOO BIG"
-        print(f"{name:6}{size:4} / {room} B   headroom {room - size:4}   {verdict}")
+        size, limit = beacon.ByteSize(), room(frame)
+        all_fit &= size <= limit
+        verdict = "OK" if size <= limit else "TOO BIG"
+        print(f"{name:6}{size:4} / {limit} B   headroom {limit - size:4}   {verdict}")
     return 0 if all_fit else 1
 
 
