@@ -30,7 +30,7 @@ SATYAML = ROOT / "spec" / "satyaml" / "SOARR.yml"
 SAMPLE_RATE = 48000
 ASM = bytes.fromhex("1ACFFC1D")
 ES_N0_DB = 20  # per channel symbol
-PREAMBLE = b"\xaa" * 32  # length and content TBD in the specification
+PREAMBLE = np.tile([0, 1], 256)  # channel symbols; the length is TBD
 FRAMES = {  # test vectors per frame size: typical and largest beacons
     223: ["001", "007", "001"],
     446: ["002", "003", "004", "005", "006", "008", "009", "010", "011", "012"],
@@ -89,9 +89,10 @@ def channel_symbols(frame, interleaving, differential):
     assert randomizer(4).tobytes() == bytes.fromhex("FF480EC0")
     codeblock = reed_solomon(frame, interleaving)
     body = np.frombuffer(codeblock, np.uint8) ^ randomizer(len(codeblock))
-    bits = np.unpackbits(np.frombuffer(PREAMBLE + ASM + body.tobytes(), np.uint8))
+    bits = np.unpackbits(np.frombuffer(ASM + body.tobytes(), np.uint8))
     bits = bits.astype(int)
-    return convolutional(nrz_m(bits) if differential else bits)
+    coded = convolutional(nrz_m(bits) if differential else bits)
+    return np.concatenate([PREAMBLE, coded])
 
 
 def fsk(symbols, baud, deviation):

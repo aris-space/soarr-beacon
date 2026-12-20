@@ -50,20 +50,23 @@ this, sending the most significant bit of every byte first:
 2. **Randomizer:** frame and check bytes are XORed with the CCSDS 8-bit
    sequence (x⁸ + x⁷ + x⁵ + x³ + 1, starting with all ones: `FF 48 0E C0 …`).
 3. **Sync marker:** `1A CF FC 1D` goes in front. It is not randomized.
-4. **Preamble:** 32 bytes in front of the sync marker. Length and content are
+4. **S-band only:** NRZ-M differential encoding.
+5. **Convolutional code:** CCSDS, k = 7, rate ½, G1 = 171 and G2 = 133 (octal),
+   G1 first, G2 inverted. The encoder starts with all zeros at the sync marker
+   and covers sync marker and code block.
+6. **Preamble:** 512 symbols that alternate between 0 and 1, in front of the
+   coded sync marker, as the acquisition sequence of CCSDS TC (CCSDS 231.0-B).
+   It is added after the convolutional code, so that it reaches the air as
+   alternating symbols. Which symbol comes first doesn't matter. The length is
    TBD.
-5. **S-band only:** NRZ-M differential encoding.
-6. **Convolutional code:** CCSDS, k = 7, rate ½, G1 = 171 and G2 = 133 (octal),
-   G1 first, G2 inverted. It covers everything, preamble and sync marker
-   included.
 7. **Modulation.** For FSK, a 1 is the higher frequency (TBD, to be confirmed
    with the radio).
 
 The randomizer is the older CCSDS one with 8 bits, not the 17-bit one that
 CCSDS now recommends, because gr-satellites only supports the 8-bit one.
 
-Airtime = (32 + 4 + frame + 32 × interleaving) × 8 × 2 / baud rate, with 32 B
-preamble and 4 B sync marker.
+Airtime = (512 + (4 + frame + 32 × interleaving) × 8 × 2) / baud rate, with 512
+preamble symbols and 4 B sync marker.
 
 ## Receiving with gr-satellites
 
