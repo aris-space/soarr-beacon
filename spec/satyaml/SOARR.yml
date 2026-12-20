@@ -2,12 +2,13 @@
 # The frames gr-satellites outputs are described in spec/frame-format.md and
 # decoded by `soarr-beacon decode`.
 #
-# PLACEHOLDERS, not yet decided:
-#   norad      99999 until SOARR has a NORAD ID. telemetry_servers: [SatNOGS]
-#              is added then, so that no frames are filed under a wrong ID.
-#   frequency  every transmitter, until IARU coordination
-#   deviation  both UHF transmitters (modulation index 1 assumed)
-# The S-band transmitters are preliminary.
+# PLACEHOLDER: norad 99999 until SOARR has a NORAD ID. telemetry_servers:
+# [SatNOGS] is added then, so that no frames are filed under a wrong ID.
+# PRELIMINARY:
+#   frequency  centre of each band; the UHF offset from it is not yet known
+#   deviation  modulation index 0.625; may change to the exact values of the
+#              COM transceiver
+#   S-band     both transmitters
 name: SOARR
 norad: 99999
 data:
@@ -15,10 +16,10 @@ data:
     unknown
 transmitters:
   1k2 FSK UHF safe mode beacon:
-    frequency: 437.000e+6
+    frequency: 437.065e+6
     modulation: FSK
     baudrate: 1200
-    deviation: 600
+    deviation: 375
     framing: CCSDS Concatenated
     frame size: 223
     RS basis: dual
@@ -28,10 +29,10 @@ transmitters:
     data:
     - *tlm
   9k6 FSK UHF nominal mode beacon:
-    frequency: 437.000e+6
+    frequency: 437.065e+6
     modulation: FSK
     baudrate: 9600
-    deviation: 4800
+    deviation: 3000
     framing: CCSDS Concatenated
     frame size: 446
     RS basis: dual
@@ -41,7 +42,7 @@ transmitters:
     data:
     - *tlm
   600 BPSK S-band safe mode beacon:
-    frequency: 2401.000e+6
+    frequency: 2403.025e+6
     modulation: BPSK
     baudrate: 600
     framing: CCSDS Concatenated
@@ -54,7 +55,7 @@ transmitters:
     data:
     - *tlm
   1k2 BPSK S-band nominal mode beacon:
-    frequency: 2401.000e+6
+    frequency: 2403.025e+6
     modulation: BPSK
     baudrate: 1200
     framing: CCSDS Concatenated

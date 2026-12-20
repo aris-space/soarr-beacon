@@ -9,10 +9,10 @@ Values marked **TBD** are still open, and **preliminary** ones may change.
 
 | | UHF safe | UHF nominal | S-band safe | S-band nominal |
 |---|---|---|---|---|
-| Frequency | TBD | TBD | TBD | TBD |
+| Frequency | 437.065 MHz | 437.065 MHz | 2403.025 MHz | 2403.025 MHz |
 | Modulation | FSK | FSK | BPSK | BPSK |
 | Baud rate | 1200 Bd | 9600 Bd | 600 Bd | 1200 Bd |
-| Deviation | TBD | TBD | – | – |
+| Deviation | ±375 Hz | ±3 kHz | – | – |
 | Differential precoding | no | no | yes (NRZ-M) | yes (NRZ-M) |
 | Frame | 223 B | 446 B | 223 B | 446 B |
 | Reed-Solomon interleaving | 1 | 2 | 1 | 2 |
@@ -21,6 +21,12 @@ Values marked **TBD** are still open, and **preliminary** ones may change.
 
 The baud rate counts the symbols on the air, after coding. The two bands carry
 the same frames.
+
+The frequencies are the centres of the bands. On UHF, the satellite may send
+on an offset from the centre; that is TBD. Both FSK signals use the
+modulation index h = 0.625 (deviation = h × baud rate / 2). The deviations are
+preliminary: they may change to the exact values of the transceiver on the COM
+board.
 
 ## When the satellite sends what
 
@@ -64,20 +70,23 @@ preamble and 4 B sync marker.
 All signals are made for [gr-satellites](https://github.com/daniestevez/gr-satellites)
 5.9 without changes. [`satyaml/SOARR.yml`](satyaml/SOARR.yml) describes the four
 transmitters; give gr-satellites this file instead of a satellite name. Its
-frequencies, NORAD ID and FSK deviations are placeholders until they are
-decided.
+NORAD ID is a placeholder until SOARR has one.
 
 gr-satellites outputs the frames described in [frame-format.md](frame-format.md).
 With `--kiss_server 8100`, `soarr-beacon listen --kiss localhost:8100` decodes
 them as they arrive.
 
-On UHF, gr-satellites only tolerates a frequency error of about half the baud
-rate. Correct the Doppler shift, and keep the remaining error below:
+On UHF, gr-satellites only tolerates a frequency error of about the deviation.
+Correct the Doppler shift, and keep the remaining error below:
 
 | Signal | Largest frequency error |
 |---|---|
-| UHF safe, 1200 Bd | about ±500 Hz |
-| UHF nominal, 9600 Bd | about ±4 kHz |
+| UHF safe, 1200 Bd | about ±360 Hz |
+| UHF nominal, 9600 Bd | about ±2.9 kHz |
 
-These limits come from [a simulation](https://github.com/aris-space/soarr-beacon/issues/8),
-not from tests with a real radio.
+At 437 MHz, an error of 1 ppm in the satellite's oscillator alone is 437 Hz:
+tune to the frequency the satellite actually sends on, not the nominal one.
+
+These limits come from [a simulation](https://github.com/aris-space/soarr-beacon/issues/17)
+with h = 0.625: decoding stops between 0.3 and 0.4 times the baud rate. They
+are not from tests with a real radio.
