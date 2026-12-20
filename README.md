@@ -28,7 +28,8 @@ Each beacon is one CCSDS TM transfer frame with concatenated coding. The
 beacon is authenticated but **not encrypted**, so everyone can read it. Only
 ARIS holds the key that proves a beacon really came from SOARR.
 
-Frequencies are still to be announced.
+Frequencies (preliminary): UHF around 437.065 MHz, S-band 2403.025 MHz. See
+[spec/beacon-signals.md](spec/beacon-signals.md) for all signal parameters.
 
 ## Decode a frame
 
