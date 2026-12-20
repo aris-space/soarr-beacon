@@ -45,14 +45,18 @@ def fail(message):
     sys.exit(2)
 
 
-def load_schema():
-    """Compile beacon.proto; return the pool that holds its messages."""
+def compile_schema():
+    """Compile beacon.proto; return its file descriptors, comments included."""
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "beacon.binpb"
-        args = ["protoc", f"-I{PROTO_ROOT}", f"--descriptor_set_out={out}", PROTO]
-        if protoc.main(args) != 0:
+        args = ["protoc", f"-I{PROTO_ROOT}", "--include_source_info"]
+        if protoc.main([*args, f"--descriptor_set_out={out}", PROTO]) != 0:
             fail(f"protoc could not compile {PROTO}")
-        files = descriptor_pb2.FileDescriptorSet.FromString(out.read_bytes())
+        return descriptor_pb2.FileDescriptorSet.FromString(out.read_bytes())
+
+
+def load_pool(files):
+    """Return a pool that holds the messages of the compiled files."""
     pool = descriptor_pool.DescriptorPool()
     for file in files.file:
         pool.Add(file)
@@ -106,7 +110,7 @@ def fill(message, options):
 
 
 def main():
-    pool = load_schema()
+    pool = load_pool(compile_schema())
     options = load_options(pool)
     beacon_class = message_factory.GetMessageClass(
         pool.FindMessageTypeByName(f"{PACKAGE}.Beacon")

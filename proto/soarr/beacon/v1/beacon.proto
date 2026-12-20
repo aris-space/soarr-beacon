@@ -303,7 +303,7 @@ message AmpayExt {
   bool pa_en = 15;
 }
 
-// C&DH detail block.
+// C&DH detail block. To be defined by the C&DH team.
 message CdhExt {
   // To be defined by the C&DH team.
 }
