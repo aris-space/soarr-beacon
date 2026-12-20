@@ -1,6 +1,6 @@
 [project]
 name = "soarr-beacon"
-version = "0.1.0.dev0"
+version = "0.1.0rc1"
 description = "Decode beacon frames of the SOARR CubeSat"
 readme = "README.md"
 license = "MIT"
