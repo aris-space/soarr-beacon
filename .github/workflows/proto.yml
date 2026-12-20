@@ -1,5 +1,5 @@
-# Checks the beacon schema: lint, size of every beacon, and that the Python
-# and nanopb code generated from it builds.
+# Checks the beacon schema: lint, size of every beacon, that the field list is
+# up to date, and that the Python and nanopb code generated from it builds.
 name: proto
 
 on:
@@ -52,6 +52,14 @@ jobs:
 
       - name: Size budget
         run: uv run tools/budget.py
+
+      - name: Field list is up to date
+        run: |
+          uv run tools/gen_fields_doc.py
+          git diff --exit-code spec/fields.md || {
+            echo "::error::Run 'uv run tools/gen_fields_doc.py' and commit spec/fields.md."
+            exit 1
+          }
 
       - name: Generate and import the Python code
         run: |
