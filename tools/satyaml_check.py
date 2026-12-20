@@ -2,7 +2,7 @@
 
 1. gr-satellites' own SatYAML check accepts the file.
 2. Loopback: test-vector frames are coded and modulated as the satellite does
-   it (spec/beacon-signals.md), without noise, and decoded by gr-satellites
+   it (spec/beacon-signals.md), with little noise, and decoded by gr-satellites
    with the file. Every transmitter must return exactly the frames sent, and
    only through itself.
 
@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SATYAML = ROOT / "spec" / "satyaml" / "SOARR.yml"
 SAMPLE_RATE = 48000
 ASM = bytes.fromhex("1ACFFC1D")
-PREAMBLE = b"\xaa" * 32  # length and content TBD in the specification
+ES_N0_DB = 20  # per channel symbol
+PREAMBLE = np.tile([0, 1], 256)  # channel symbols; the length is TBD
 FRAMES = {  # test vectors per frame size: typical and largest beacons
     223: ["001", "007", "001"],
     446: ["002", "003", "004", "005", "006", "008", "009", "010", "011", "012"],
@@ -88,9 +89,10 @@ def channel_symbols(frame, interleaving, differential):
     assert randomizer(4).tobytes() == bytes.fromhex("FF480EC0")
     codeblock = reed_solomon(frame, interleaving)
     body = np.frombuffer(codeblock, np.uint8) ^ randomizer(len(codeblock))
-    bits = np.unpackbits(np.frombuffer(PREAMBLE + ASM + body.tobytes(), np.uint8))
+    bits = np.unpackbits(np.frombuffer(ASM + body.tobytes(), np.uint8))
     bits = bits.astype(int)
-    return convolutional(nrz_m(bits) if differential else bits)
+    coded = convolutional(nrz_m(bits) if differential else bits)
+    return np.concatenate([PREAMBLE, coded])
 
 
 def fsk(symbols, baud, deviation):
@@ -113,23 +115,29 @@ def bpsk(symbols, baud):
 def bursts(transmitter, frames):
     """IQ samples of the frames as bursts, with silence before and after."""
     interleaving = transmitter.get("RS interleaving", 1)
+    baud = transmitter["baudrate"]
     differential = transmitter.get("precoding") == "differential"
     gap = np.zeros(int(0.3 * SAMPLE_RATE), complex)
     parts = [gap]
     for frame in frames:
         symbols = channel_symbols(frame, interleaving, differential)
         if transmitter["modulation"] == "FSK":
-            signal = fsk(symbols, transmitter["baudrate"], transmitter["deviation"])
+            signal = fsk(symbols, baud, transmitter["deviation"])
         else:
-            signal = bpsk(symbols, transmitter["baudrate"])
+            signal = bpsk(symbols, baud)
         parts += [signal / np.max(np.abs(signal)), gap]
     # GNU Radio drops what is still in its filters when the input ends: a
     # station never stops, so a long tail stands in for the samples to come.
-    parts.append(np.zeros(int(2000 * SAMPLE_RATE / transmitter["baudrate"]), complex))
+    parts.append(np.zeros(int(2000 * SAMPLE_RATE / baud), complex))
     samples = np.concatenate(parts)
-    rng = np.random.default_rng(1)  # a little noise, so that no loop sits idle
+    # Noise as at a good station. With almost none, the FLL of gr-satellites'
+    # BPSK demodulator can run off at 600 Bd, which no real signal shows.
+    burst = np.abs(samples) > 0.05
+    symbol_energy = np.mean(np.abs(samples[burst]) ** 2) * SAMPLE_RATE / baud
+    sigma = np.sqrt(symbol_energy / 10 ** (ES_N0_DB / 10) / 2)
+    rng = np.random.default_rng(1)
     noise = rng.standard_normal(len(samples)) + 1j * rng.standard_normal(len(samples))
-    return (samples + 1e-3 * noise).astype(np.complex64)
+    return (samples + sigma * noise).astype(np.complex64)
 
 
 def decode(samples):
