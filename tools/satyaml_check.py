@@ -166,9 +166,10 @@ def main():
         others = {t for t, _ in received} - {name}
         passed = sorted(frames) == sorted(sent) and not others
         ok &= passed
-        print(f"{name:36} {len(frames)} of {len(sent)} frames  "
-              f"{'OK' if passed else 'FAILED'}"
-              + (f"  (also decoded by: {', '.join(sorted(others))})" if others else ""))  # fmt: skip
+        verdict = "OK" if passed else "FAILED"
+        if others:
+            verdict += f"  (also decoded by: {', '.join(sorted(others))})"
+        print(f"{name:36} {len(frames)} of {len(sent)} frames  {verdict}")
     return 0 if ok else 1
 
 
