@@ -62,8 +62,14 @@ preamble and 4 B sync marker.
 ## Receiving with gr-satellites
 
 All signals are made for [gr-satellites](https://github.com/daniestevez/gr-satellites)
-5.9 without changes, using its `CCSDS Concatenated` framing. Its output is the
-frame described in [frame-format.md](frame-format.md).
+5.9 without changes. [`satyaml/SOARR.yml`](satyaml/SOARR.yml) describes the four
+transmitters; give gr-satellites this file instead of a satellite name. Its
+frequencies, NORAD ID and FSK deviations are placeholders until they are
+decided.
+
+gr-satellites outputs the frames described in [frame-format.md](frame-format.md).
+With `--kiss_server 8100`, `soarr-beacon listen --kiss localhost:8100` decodes
+them as they arrive.
 
 On UHF, gr-satellites only tolerates a frequency error of about half the baud
 rate. Correct the Doppler shift, and keep the remaining error below:

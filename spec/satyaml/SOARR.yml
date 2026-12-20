@@ -1,0 +1,68 @@
+# SOARR beacons for gr-satellites 5.9: https://github.com/aris-space/soarr-beacon
+# The frames gr-satellites outputs are described in spec/frame-format.md and
+# decoded by `soarr-beacon decode`.
+#
+# PLACEHOLDERS, not yet decided:
+#   norad      99999 until SOARR has a NORAD ID. telemetry_servers: [SatNOGS]
+#              is added then, so that no frames are filed under a wrong ID.
+#   frequency  every transmitter, until IARU coordination
+#   deviation  both UHF transmitters (modulation index 1 assumed)
+# The S-band transmitters are preliminary.
+name: SOARR
+norad: 99999
+data:
+  &tlm Telemetry:
+    unknown
+transmitters:
+  1k2 FSK UHF safe mode beacon:
+    frequency: 437.000e+6
+    modulation: FSK
+    baudrate: 1200
+    deviation: 600
+    framing: CCSDS Concatenated
+    frame size: 223
+    RS basis: dual
+    RS interleaving: 1
+    scrambler: CCSDS
+    convolutional: CCSDS
+    data:
+    - *tlm
+  9k6 FSK UHF nominal mode beacon:
+    frequency: 437.000e+6
+    modulation: FSK
+    baudrate: 9600
+    deviation: 4800
+    framing: CCSDS Concatenated
+    frame size: 446
+    RS basis: dual
+    RS interleaving: 2
+    scrambler: CCSDS
+    convolutional: CCSDS
+    data:
+    - *tlm
+  600 BPSK S-band safe mode beacon:
+    frequency: 2401.000e+6
+    modulation: BPSK
+    baudrate: 600
+    framing: CCSDS Concatenated
+    precoding: differential
+    frame size: 223
+    RS basis: dual
+    RS interleaving: 1
+    scrambler: CCSDS
+    convolutional: CCSDS
+    data:
+    - *tlm
+  1k2 BPSK S-band nominal mode beacon:
+    frequency: 2401.000e+6
+    modulation: BPSK
+    baudrate: 1200
+    framing: CCSDS Concatenated
+    precoding: differential
+    frame size: 446
+    RS basis: dual
+    RS interleaving: 2
+    scrambler: CCSDS
+    convolutional: CCSDS
+    data:
+    - *tlm

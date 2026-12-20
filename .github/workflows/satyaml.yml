@@ -1,0 +1,53 @@
+# Checks SOARR.yml with gr-satellites 5.9: its SatYAML check, and a loopback
+# of the test vectors through all four transmitters (tools/satyaml_check.py).
+# TODO: also decode recorded IQ files once there are any (as release assets,
+# not in git).
+name: satyaml
+
+on:
+  push:
+    branches: [dev, main]
+    paths: &paths
+      - spec/satyaml/**
+      - test-vectors/**
+      - tools/satyaml_check.py
+      - .github/workflows/satyaml.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: satyaml-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gr-satellites:
+    name: gr-satellites
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash -el {0}  # login shell, so the micromamba environment is active
+    steps:
+      - uses: actions/checkout@v7
+
+      # The versions SatNOGS stations and radioconda have.
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: satyaml
+          condarc: |
+            channels:
+              - conda-forge
+          create-args: >-
+            python=3.12
+            gnuradio=3.10.12
+            gnuradio-satellites=5.9.0
+            numpy
+            pyyaml
+          cache-environment: true
+
+      - name: Check SOARR.yml
+        run: python tools/satyaml_check.py
