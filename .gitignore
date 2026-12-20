@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Generated protobuf code (built from proto/, never edited)
+/gen/
+*_pb2.py
+*_pb2.pyi
+*.pb.c
+*.pb.h
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Keys never belong in this repo
+*.key
+*.pem
+.env

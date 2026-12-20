@@ -1,0 +1,82 @@
+# Lints and tests the Python package against every test vector, and checks
+# that the vectors are up to date.
+name: python
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          cache-dependency-glob: python/uv.lock
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint
+        run: |
+          uv run ruff check . ../tools
+          uv run ruff format --check . ../tools
+
+      - name: Test
+        run: uv run pytest
+
+      - name: Command line
+        run: |
+          uv run soarr-beacon --version
+          uv run soarr-beacon decode --file ../test-vectors/valid/001.hex
+
+      - name: Test vectors are up to date
+        working-directory: .
+        run: |
+          uv run --project python --with grpcio-tools==1.86.1 tools/make_vectors.py
+          git diff --exit-code test-vectors || {
+            echo "::error::Run tools/make_vectors.py and commit test-vectors/."
+            exit 1
+          }
+
+  # The oldest versions pyproject.toml allows, so its lower bounds stay true.
+  lowest:
+    name: test (oldest dependencies)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.10"
+          cache-dependency-glob: python/pyproject.toml
+
+      - name: Test
+        run: >-
+          uv run --isolated --resolution lowest-direct
+          --with-editable . --with pytest pytest

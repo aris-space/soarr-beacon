@@ -1,0 +1,83 @@
+# Checks the beacon schema: lint, size of every beacon, that the files
+# generated from it are up to date, and that the Python and nanopb code generated from it builds.
+name: proto
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proto-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROTO: soarr/beacon/v1/beacon.proto
+  GRPCIO_TOOLS: grpcio-tools==1.86.1
+  NANOPB: 0.4.9.3
+
+jobs:
+  schema:
+    name: schema
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # the breaking-change check looks for v1.* tags
+
+      - uses: bufbuild/buf-action@v1
+        with:
+          version: 1.76.0
+          setup_only: true
+
+      - name: Lint
+        run: buf lint proto
+
+      # Before v1.0.0 fields may change freely; from then on they are frozen.
+      - name: Breaking changes
+        run: |
+          if [ -z "$(git tag --list 'v1.*')" ]; then
+            echo "Skipped: no v1.* tag yet, so the schema is not frozen."
+            exit 0
+          fi
+          buf breaking proto --against \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git#branch=main,subdir=proto"
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          cache-dependency-glob: tools/*.py
+
+      - name: Size budget
+        run: uv run tools/budget.py
+
+      - name: Generated files are up to date
+        run: |
+          uv run tools/gen_fields_doc.py
+          uv run tools/gen_descriptor.py
+          git diff --exit-code spec/fields.md python/src/soarr_beacon/_gen || {
+            echo "::error::Run tools/gen_fields_doc.py and tools/gen_descriptor.py, then commit."
+            exit 1
+          }
+
+      - name: Generate and import the Python code
+        run: |
+          mkdir -p gen/python
+          uv run --no-project --with "$GRPCIO_TOOLS" \
+            python -m grpc_tools.protoc -Iproto --python_out=gen/python "$PROTO"
+          PYTHONPATH=gen/python uv run --no-project --with "$GRPCIO_TOOLS" \
+            python -c "from soarr.beacon.v1 import beacon_pb2; beacon_pb2.Beacon()"
+
+      - name: Generate and compile the nanopb code
+        run: |
+          mkdir -p gen/nanopb
+          uv run --no-project --with "nanopb==$NANOPB" --with "$GRPCIO_TOOLS" \
+            nanopb_generator -I proto -D gen/nanopb "$PROTO"
+          git clone --quiet --depth 1 --branch "nanopb-$NANOPB" \
+            https://github.com/nanopb/nanopb.git gen/nanopb-src
+          gcc -c -Wall -Wextra -Werror -Igen/nanopb-src -Igen/nanopb \
+            "gen/nanopb/${PROTO%.proto}.pb.c" -o gen/beacon.o

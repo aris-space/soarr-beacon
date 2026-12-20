@@ -1,0 +1,82 @@
+{
+  "frame_length": 446,
+  "fecf_ok": true,
+  "headers": {
+    "scid": 341,
+    "vcid": 1,
+    "mc_count": 11,
+    "vc_count": 9,
+    "first_header_pointer": 0,
+    "callsign": "HB9HSLU",
+    "spi": 1,
+    "counter": 46
+  },
+  "packet_header_length": 2,
+  "csp": {
+    "priority": 2,
+    "source": 1,
+    "destination": 10,
+    "destination_port": 40,
+    "source_port": 40,
+    "flags": 0
+  },
+  "beacon_type": "ampay",
+  "mode": "NOMINAL",
+  "payload": {
+    "sys": {
+      "time": 100000,
+      "mode": "NOMINAL",
+      "safe_cause": "NONE",
+      "mode_time": 7200,
+      "flags": 15,
+      "valid": 31,
+      "fault_src": "NONE",
+      "fault_code": 0,
+      "fault_time": 0,
+      "errors": 0
+    },
+    "ampay": {
+      "mode": "RFFULL",
+      "pa_temp": 352,
+      "uplinks": 128,
+      "faults": 0,
+      "valid": 7
+    },
+    "ampay_ext": {
+      "fw_rev": 3735928559,
+      "uptime": 43200,
+      "age": 120,
+      "state": 33554431,
+      "valid": 2047,
+      "rail_v": [
+        3300,
+        5010,
+        3290
+      ],
+      "rail_i": [
+        140,
+        260,
+        55
+      ],
+      "clk": [
+        10000000,
+        26000000,
+        0,
+        0,
+        0
+      ],
+      "lo": [
+        435000000,
+        0,
+        0
+      ],
+      "agc_set": 800,
+      "agc_det": 790,
+      "mcu_temp": 318,
+      "fault_err": [],
+      "reset_cause": "POWER_ON",
+      "pa_en": true
+    }
+  },
+  "warnings": []
+}

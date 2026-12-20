@@ -1,0 +1,8 @@
+# Lint and format settings for python/ and tools/.
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[lint.isort]
+known-first-party = ["soarr_beacon", "budget", "conftest"]

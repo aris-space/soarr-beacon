@@ -1,0 +1,87 @@
+{
+  "frame_length": 223,
+  "fecf_ok": true,
+  "headers": {
+    "scid": 341,
+    "vcid": 1,
+    "mc_count": 13,
+    "vc_count": 11,
+    "first_header_pointer": 0,
+    "callsign": "HB9HSLU",
+    "spi": 1,
+    "counter": 48
+  },
+  "packet_header_length": 2,
+  "csp": {
+    "priority": 2,
+    "source": 1,
+    "destination": 10,
+    "destination_port": 40,
+    "source_port": 40,
+    "flags": 0
+  },
+  "beacon_type": "safe",
+  "mode": 127,
+  "payload": {
+    "sys": {
+      "time": 4294967295,
+      "mode": 127,
+      "safe_cause": 127,
+      "mode_time": 4294967295,
+      "flags": 255,
+      "valid": 255,
+      "fault_src": 127,
+      "fault_code": -32768,
+      "fault_time": 4294967295,
+      "errors": 65535
+    },
+    "com": {
+      "uptime": 4294967295,
+      "boots": 65535,
+      "reset_cause": 127,
+      "flags": 65535,
+      "vin": 65535,
+      "iin": 65535,
+      "pa_temp": -32768,
+      "rssi": -32768,
+      "tc_ok": 65535,
+      "tc_rej": 65535
+    },
+    "eps": {
+      "vbat": 65535,
+      "ibat": -32768,
+      "ipanel": [
+        65535,
+        65535,
+        65535
+      ],
+      "bat_temp": [
+        -32768,
+        -32768
+      ],
+      "bat_mode": 127,
+      "outputs": 255,
+      "latchups": 65535,
+      "reset_cause": 127,
+      "gnd_wdt": 65535
+    },
+    "adcs": {
+      "mode": 127,
+      "rate": [
+        -32768,
+        -32768,
+        -32768
+      ],
+      "sensors": 65535,
+      "mtq_on": true
+    },
+    "ampay": {
+      "mode": 127,
+      "pa_temp": -32768,
+      "uplinks": 4294967295,
+      "faults": 4294967295,
+      "valid": 255
+    }
+  },
+  "warnings": []
+}
