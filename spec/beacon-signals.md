@@ -12,7 +12,7 @@ Values marked **TBD** are still open, and **preliminary** ones may change.
 | Frequency | 437.065 MHz | 437.065 MHz | 2403.025 MHz | 2403.025 MHz |
 | Modulation | FSK | FSK | BPSK | BPSK |
 | Baud rate | 1200 Bd | 9600 Bd | 600 Bd | 1200 Bd |
-| Deviation | ±375 Hz | ±3 kHz | – | – |
+| Deviation | ±900 Hz | ±3 kHz | – | – |
 | Differential precoding | no | no | yes (NRZ-M) | yes (NRZ-M) |
 | Frame | 223 B | 446 B | 223 B | 446 B |
 | Reed-Solomon interleaving | 1 | 2 | 1 | 2 |
@@ -23,10 +23,10 @@ The baud rate counts the symbols on the air, after coding. The two bands carry
 the same frames.
 
 The frequencies are the centres of the bands. On UHF, the satellite may send
-on an offset from the centre; that is TBD. Both FSK signals use the
-modulation index h = 0.625 (deviation = h × baud rate / 2). The deviations are
-preliminary: they may change to the exact values of the transceiver on the COM
-board.
+on an offset from the centre; that is TBD. The modulation index h is 1.5 at
+1200 Bd and 0.625 at 9600 Bd (deviation = h × baud rate / 2). The deviations
+are preliminary: they may change to the exact values of the transceiver on the
+COM board.
 
 ## When the satellite sends what
 
@@ -86,17 +86,16 @@ needed about 1.3 dB more signal than the 1200 Bd one; with the narrower loops,
 at least 2.5 dB less. Keep the defaults for 1200 Bd: there the narrower loops
 lost frames when the frequency was off.
 
-On UHF, gr-satellites only tolerates a frequency error of about the deviation.
-Correct the Doppler shift, and keep the remaining error below:
+On UHF, gr-satellites only tolerates a frequency error of about the deviation,
+and never more than about half the baud rate. Correct the Doppler shift, and keep the remaining error below:
 
 | Signal | Largest frequency error |
 |---|---|
-| UHF safe, 1200 Bd | about ±360 Hz |
+| UHF safe, 1200 Bd | about ±600 Hz |
 | UHF nominal, 9600 Bd | about ±2.9 kHz |
 
 At 437 MHz, an error of 1 ppm in the satellite's oscillator alone is 437 Hz:
 tune to the frequency the satellite actually sends on, not the nominal one.
 
-These limits come from [a simulation](https://github.com/aris-space/soarr-beacon/issues/17)
-with h = 0.625: decoding stops between 0.3 and 0.4 times the baud rate. They
-are not from tests with a real radio.
+These limits come from [a simulation](https://github.com/aris-space/soarr-beacon/issues/17),
+not from tests with a real radio.

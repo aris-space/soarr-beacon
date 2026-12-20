@@ -6,8 +6,8 @@
 # [SatNOGS] is added then, so that no frames are filed under a wrong ID.
 # PRELIMINARY:
 #   frequency  centre of each band; the UHF offset from it is not yet known
-#   deviation  modulation index 0.625; may change to the exact values of the
-#              COM transceiver
+#   deviation  modulation index 1.5 at 1200 Bd, 0.625 at 9600 Bd; may change
+#              to the exact values of the COM transceiver
 #   S-band     both transmitters
 name: SOARR
 norad: 99999
@@ -19,7 +19,7 @@ transmitters:
     frequency: 437.065e+6
     modulation: FSK
     baudrate: 1200
-    deviation: 375
+    deviation: 900
     framing: CCSDS Concatenated
     frame size: 223
     RS basis: dual
