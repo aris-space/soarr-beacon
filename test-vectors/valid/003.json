@@ -1,0 +1,98 @@
+{
+  "frame_length": 446,
+  "fecf_ok": true,
+  "headers": {
+    "scid": 341,
+    "vcid": 1,
+    "mc_count": 9,
+    "vc_count": 7,
+    "first_header_pointer": 0,
+    "callsign": "HB9HSLU",
+    "spi": 1,
+    "counter": 44
+  },
+  "packet_header_length": 2,
+  "csp": {
+    "priority": 2,
+    "source": 1,
+    "destination": 10,
+    "destination_port": 40,
+    "source_port": 40,
+    "flags": 0
+  },
+  "beacon_type": "eps",
+  "mode": "NOMINAL",
+  "payload": {
+    "sys": {
+      "time": 100000,
+      "mode": "NOMINAL",
+      "safe_cause": "NONE",
+      "mode_time": 7200,
+      "flags": 15,
+      "valid": 31,
+      "fault_src": "NONE",
+      "fault_code": 0,
+      "fault_time": 0,
+      "errors": 0
+    },
+    "eps": {
+      "vbat": 8100,
+      "ibat": 640,
+      "ipanel": [
+        410,
+        395,
+        12
+      ],
+      "bat_temp": [
+        182,
+        176
+      ],
+      "bat_mode": "UNSPECIFIED",
+      "outputs": 63,
+      "latchups": 1,
+      "reset_cause": "UNSPECIFIED",
+      "gnd_wdt": 2790
+    },
+    "eps_ext": {
+      "vpanel": [
+        5120,
+        5080,
+        310
+      ],
+      "iboost": 790,
+      "iout": [
+        120,
+        85,
+        0,
+        230,
+        40,
+        15
+      ],
+      "out_latchups": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "board_temp": [
+        241,
+        236,
+        250,
+        229
+      ],
+      "i2c_wdt": 540,
+      "csp_wdt": [
+        12,
+        12
+      ],
+      "boots": 9,
+      "i2c_resets": 1,
+      "gnd_resets": 0,
+      "csp_resets": 2,
+      "ppt_mode": "UNSPECIFIED"
+    }
+  },
+  "warnings": []
+}

@@ -1,0 +1,87 @@
+{
+  "frame_length": 446,
+  "fecf_ok": true,
+  "headers": {
+    "scid": 341,
+    "vcid": 1,
+    "mc_count": 10,
+    "vc_count": 8,
+    "first_header_pointer": 0,
+    "callsign": "HB9HSLU",
+    "spi": 1,
+    "counter": 45
+  },
+  "packet_header_length": 2,
+  "csp": {
+    "priority": 2,
+    "source": 1,
+    "destination": 10,
+    "destination_port": 40,
+    "source_port": 40,
+    "flags": 0
+  },
+  "beacon_type": "adcs",
+  "mode": "NOMINAL",
+  "payload": {
+    "sys": {
+      "time": 100000,
+      "mode": "NOMINAL",
+      "safe_cause": "NONE",
+      "mode_time": 7200,
+      "flags": 15,
+      "valid": 31,
+      "fault_src": "NONE",
+      "fault_code": 0,
+      "fault_time": 0,
+      "errors": 0
+    },
+    "adcs": {
+      "mode": "UNSPECIFIED",
+      "rate": [
+        12,
+        -8,
+        3
+      ],
+      "sensors": 3583,
+      "mtq_on": true
+    },
+    "adcs_ext": {
+      "fw_rev": 12648430,
+      "uptime": 86000,
+      "q": [
+        7071,
+        0,
+        7071,
+        0
+      ],
+      "mag": [
+        2140,
+        -1385,
+        3320
+      ],
+      "sun": [
+        812,
+        0,
+        47,
+        1023,
+        5
+      ],
+      "mtq_i": [
+        35,
+        -20,
+        0
+      ],
+      "mtq_cmd": [
+        40,
+        -20,
+        0
+      ],
+      "mtq_temp": [
+        205,
+        198,
+        210
+      ]
+    }
+  },
+  "warnings": []
+}

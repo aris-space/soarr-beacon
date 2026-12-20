@@ -1,0 +1,64 @@
+{
+  "frame_length": 446,
+  "fecf_ok": true,
+  "headers": {
+    "scid": 341,
+    "vcid": 1,
+    "mc_count": 14,
+    "vc_count": 12,
+    "first_header_pointer": 0,
+    "callsign": "HB9HSLU",
+    "spi": 1,
+    "counter": 49
+  },
+  "packet_header_length": 2,
+  "csp": {
+    "priority": 2,
+    "source": 1,
+    "destination": 10,
+    "destination_port": 40,
+    "source_port": 40,
+    "flags": 0
+  },
+  "beacon_type": "com",
+  "mode": 127,
+  "payload": {
+    "sys": {
+      "time": 4294967295,
+      "mode": 127,
+      "safe_cause": 127,
+      "mode_time": 4294967295,
+      "flags": 255,
+      "valid": 255,
+      "fault_src": 127,
+      "fault_code": -32768,
+      "fault_time": 4294967295,
+      "errors": 65535
+    },
+    "com": {
+      "uptime": 4294967295,
+      "boots": 65535,
+      "reset_cause": 127,
+      "flags": 65535,
+      "vin": 65535,
+      "iin": 65535,
+      "pa_temp": -32768,
+      "rssi": -32768,
+      "tc_ok": 65535,
+      "tc_rej": 65535
+    },
+    "com_ext": {
+      "fw_rev": 4294967295,
+      "i3v3": 65535,
+      "irf5v": 65535,
+      "p_emc": 65535,
+      "p_efuse": 65535,
+      "pcb_temp": -32768,
+      "sband_temp": -32768,
+      "tx_pwr": -128,
+      "tx_cnt": 4294967295,
+      "ram": 255
+    }
+  },
+  "warnings": []
+}

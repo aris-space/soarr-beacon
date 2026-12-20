@@ -1,0 +1,87 @@
+{
+  "frame_length": 223,
+  "fecf_ok": true,
+  "headers": {
+    "scid": 341,
+    "vcid": 1,
+    "mc_count": 99,
+    "vc_count": 5,
+    "first_header_pointer": 0,
+    "callsign": "HB9HSLU",
+    "spi": 1,
+    "counter": 42
+  },
+  "packet_header_length": 2,
+  "csp": {
+    "priority": 2,
+    "source": 1,
+    "destination": 10,
+    "destination_port": 40,
+    "source_port": 40,
+    "flags": 0
+  },
+  "beacon_type": "safe",
+  "mode": "SAFE",
+  "payload": {
+    "sys": {
+      "time": 100000,
+      "mode": "SAFE",
+      "safe_cause": "LOW_BATTERY",
+      "mode_time": 3600,
+      "flags": 15,
+      "valid": 15,
+      "fault_src": "NONE",
+      "fault_code": 0,
+      "fault_time": 0,
+      "errors": 0
+    },
+    "com": {
+      "uptime": 5000,
+      "boots": 3,
+      "reset_cause": "UNSPECIFIED",
+      "flags": 417,
+      "vin": 7400,
+      "iin": 0,
+      "pa_temp": 215,
+      "rssi": -97,
+      "tc_ok": 0,
+      "tc_rej": 0
+    },
+    "eps": {
+      "vbat": 7400,
+      "ibat": -120,
+      "ipanel": [
+        310,
+        0,
+        295
+      ],
+      "bat_temp": [
+        85,
+        -12
+      ],
+      "bat_mode": "UNSPECIFIED",
+      "outputs": 5,
+      "latchups": 0,
+      "reset_cause": "UNSPECIFIED",
+      "gnd_wdt": 0
+    },
+    "adcs": {
+      "mode": "UNSPECIFIED",
+      "rate": [
+        250,
+        -130,
+        45
+      ],
+      "sensors": 0,
+      "mtq_on": true
+    },
+    "ampay": {
+      "mode": "SAFE",
+      "pa_temp": -55,
+      "uplinks": 0,
+      "faults": 0,
+      "valid": 7
+    }
+  },
+  "warnings": []
+}

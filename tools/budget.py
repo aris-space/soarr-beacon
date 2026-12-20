@@ -125,19 +125,24 @@ def fill(message, options):
             setattr(message, field.name, value)
 
 
-def main():
-    pool = load_pool(compile_schema())
-    options = load_options(pool)
+def worst_case(pool, options, blocks):
+    """The largest Beacon message with these blocks."""
     beacon_class = message_factory.GetMessageClass(
         pool.FindMessageTypeByName(f"{PACKAGE}.Beacon")
     )
+    beacon = beacon_class()
+    for block in blocks:
+        getattr(beacon, block).SetInParent()  # sends an empty block too
+        fill(getattr(beacon, block), options)
+    return beacon
+
+
+def main():
+    pool = load_pool(compile_schema())
+    options = load_options(pool)
     all_fit = True
     for name, (frame, blocks) in BEACONS.items():
-        beacon = beacon_class()
-        for block in blocks:
-            getattr(beacon, block).SetInParent()  # sends an empty block too
-            fill(getattr(beacon, block), options)
-        size, limit = beacon.ByteSize(), room(frame)
+        size, limit = worst_case(pool, options, blocks).ByteSize(), room(frame)
         all_fit &= size <= limit
         verdict = "OK" if size <= limit else "TOO BIG"
         print(f"{name:6}{size:4} / {limit} B   headroom {limit - size:4}   {verdict}")
