@@ -30,6 +30,19 @@ ARIS holds the key that proves a beacon really came from SOARR.
 
 Frequencies are still to be announced.
 
+## Decode a frame
+
+With Python 3.10 or newer:
+
+```
+git clone https://github.com/aris-space/soarr-beacon && cd soarr-beacon
+pip install ./python
+soarr-beacon decode --file test-vectors/valid/001.hex
+```
+
+This decodes an example frame. Give your own frames in hexadecimal, or decode
+them live from gr-satellites; see [`python/`](python/).
+
 ## What is here
 
 | Folder | Content | Status |
@@ -39,7 +52,7 @@ Frequencies are still to be announced.
 | [`spec/frame-format.md`](spec/frame-format.md) | What is in a frame, with an example | Draft |
 | [`spec/fields.md`](spec/fields.md) | Every beacon field, with unit and meaning | Draft |
 | `spec/satyaml/` | Configuration file for gr-satellites | Planned |
-| [`python/`](python/) | Decoder library: `decode()` and `verify()` | Draft; command line planned |
+| [`python/`](python/) | Decoder: library and command line tool | Draft |
 | [`test-vectors/`](test-vectors/) | Example frames with their decoded values | Draft |
 | [`tools/`](tools/) | Scripts used to maintain this repository | |
 | [`docs/adr/`](docs/adr/) | Design decisions | |
