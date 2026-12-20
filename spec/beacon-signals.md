@@ -79,6 +79,13 @@ gr-satellites outputs the frames described in [frame-format.md](frame-format.md)
 With `--kiss_server 8100`, `soarr-beacon listen --kiss localhost:8100` decodes
 them as they arrive.
 
+For the S-band safe beacon at 600 Bd, start gr-satellites with
+`--fll_bw 5 --costas_bw 10`. Its default loop bandwidths are given in Hz and
+suit faster signals. In a simulation with the defaults, the 600 Bd beacon
+needed about 1.3 dB more signal than the 1200 Bd one; with the narrower loops,
+at least 2.5 dB less. Keep the defaults for 1200 Bd: there the narrower loops
+lost frames when the frequency was off.
+
 On UHF, gr-satellites only tolerates a frequency error of about the deviation.
 Correct the Doppler shift, and keep the remaining error below:
 
