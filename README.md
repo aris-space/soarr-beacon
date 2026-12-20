@@ -51,7 +51,7 @@ them live from gr-satellites; see [`python/`](python/).
 | [`spec/beacon-signals.md`](spec/beacon-signals.md) | How to receive the beacons | Draft |
 | [`spec/frame-format.md`](spec/frame-format.md) | What is in a frame, with an example | Draft |
 | [`spec/fields.md`](spec/fields.md) | Every beacon field, with unit and meaning | Draft |
-| `spec/satyaml/` | Configuration file for gr-satellites | Planned |
+| [`spec/satyaml/SOARR.yml`](spec/satyaml/SOARR.yml) | The four transmitters, for gr-satellites | Draft |
 | [`python/`](python/) | Decoder: library and command line tool | Draft |
 | [`test-vectors/`](test-vectors/) | Example frames with their decoded values | Draft |
 | [`tools/`](tools/) | Scripts used to maintain this repository | |
