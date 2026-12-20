@@ -1,0 +1,56 @@
+soarr.beacon.v1.Sys.flags int_size:IS_8
+soarr.beacon.v1.Sys.valid int_size:IS_8
+soarr.beacon.v1.Sys.fault_code int_size:IS_16
+soarr.beacon.v1.Sys.errors int_size:IS_16
+soarr.beacon.v1.Com.boots int_size:IS_16
+soarr.beacon.v1.Com.flags int_size:IS_16
+soarr.beacon.v1.Com.vin int_size:IS_16
+soarr.beacon.v1.Com.iin int_size:IS_16
+soarr.beacon.v1.Com.pa_temp int_size:IS_16
+soarr.beacon.v1.Com.rssi int_size:IS_16
+soarr.beacon.v1.Com.tc_ok int_size:IS_16
+soarr.beacon.v1.Com.tc_rej int_size:IS_16
+soarr.beacon.v1.Eps.vbat int_size:IS_16
+soarr.beacon.v1.Eps.ibat int_size:IS_16
+soarr.beacon.v1.Eps.ipanel max_count:3 int_size:IS_16
+soarr.beacon.v1.Eps.bat_temp max_count:2 int_size:IS_16
+soarr.beacon.v1.Eps.outputs int_size:IS_8
+soarr.beacon.v1.Eps.latchups int_size:IS_16
+soarr.beacon.v1.Eps.gnd_wdt int_size:IS_16
+soarr.beacon.v1.Adcs.rate max_count:3 int_size:IS_16
+soarr.beacon.v1.Adcs.sensors int_size:IS_16
+soarr.beacon.v1.Ampay.pa_temp int_size:IS_16
+soarr.beacon.v1.Ampay.valid int_size:IS_8
+soarr.beacon.v1.ComExt.i3v3 int_size:IS_16
+soarr.beacon.v1.ComExt.irf5v int_size:IS_16
+soarr.beacon.v1.ComExt.p_emc int_size:IS_16
+soarr.beacon.v1.ComExt.p_efuse int_size:IS_16
+soarr.beacon.v1.ComExt.pcb_temp int_size:IS_16
+soarr.beacon.v1.ComExt.sband_temp int_size:IS_16
+soarr.beacon.v1.ComExt.tx_pwr int_size:IS_8
+soarr.beacon.v1.ComExt.ram int_size:IS_8
+soarr.beacon.v1.EpsExt.vpanel max_count:3 int_size:IS_16
+soarr.beacon.v1.EpsExt.iboost int_size:IS_16
+soarr.beacon.v1.EpsExt.iout max_count:6 int_size:IS_16
+soarr.beacon.v1.EpsExt.out_latchups max_count:6 int_size:IS_16
+soarr.beacon.v1.EpsExt.board_temp max_count:4 int_size:IS_16
+soarr.beacon.v1.EpsExt.csp_wdt max_count:2 int_size:IS_8
+soarr.beacon.v1.EpsExt.boots int_size:IS_16
+soarr.beacon.v1.EpsExt.i2c_resets int_size:IS_16
+soarr.beacon.v1.EpsExt.gnd_resets int_size:IS_16
+soarr.beacon.v1.EpsExt.csp_resets int_size:IS_16
+soarr.beacon.v1.AdcsExt.q max_count:4 int_size:IS_16
+soarr.beacon.v1.AdcsExt.mag max_count:3 int_size:IS_16
+soarr.beacon.v1.AdcsExt.sun max_count:5 int_size:IS_16
+soarr.beacon.v1.AdcsExt.mtq_i max_count:3 int_size:IS_16
+soarr.beacon.v1.AdcsExt.mtq_cmd max_count:3 int_size:IS_16
+soarr.beacon.v1.AdcsExt.mtq_temp max_count:3 int_size:IS_16
+soarr.beacon.v1.AmpayExt.valid int_size:IS_16
+soarr.beacon.v1.AmpayExt.rail_v max_count:3 int_size:IS_16
+soarr.beacon.v1.AmpayExt.rail_i max_count:3 int_size:IS_16
+soarr.beacon.v1.AmpayExt.clk max_count:5
+soarr.beacon.v1.AmpayExt.lo max_count:3
+soarr.beacon.v1.AmpayExt.agc_set int_size:IS_16
+soarr.beacon.v1.AmpayExt.agc_det int_size:IS_16
+soarr.beacon.v1.AmpayExt.mcu_temp int_size:IS_16
+soarr.beacon.v1.AmpayExt.fault_err max_count:19 int_size:IS_16

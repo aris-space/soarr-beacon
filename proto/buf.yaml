@@ -1,0 +1,11 @@
+version: v2
+lint:
+  use:
+    - STANDARD
+  except:
+    # NONE and UNKNOWN say more than UNSPECIFIED, e.g. "no fault since boot".
+    - ENUM_ZERO_VALUE_SUFFIX
+breaking:
+  # Runs only once v1.0.0 is tagged (see .github/workflows/proto.yml).
+  use:
+    - FILE
