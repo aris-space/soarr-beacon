@@ -11,12 +11,12 @@ Values marked **TBD** are still open, and **preliminary** ones may change.
 |---|---|---|---|---|
 | Frequency | TBD | TBD | TBD | TBD |
 | Modulation | FSK | FSK | BPSK | BPSK |
-| Baud rate | 1200 Bd | 9600 Bd | 300 Bd | 1200 Bd |
+| Baud rate | 1200 Bd | 9600 Bd | 600 Bd | 1200 Bd |
 | Deviation | TBD | TBD | – | – |
 | Differential precoding | no | no | yes (NRZ-M) | yes (NRZ-M) |
 | Frame | 223 B | 446 B | 223 B | 446 B |
 | Reed-Solomon interleaving | 1 | 2 | 1 | 2 |
-| Airtime | 3.88 s | 0.91 s | 15.52 s | 7.28 s |
+| Airtime | 3.88 s | 0.91 s | 7.76 s | 7.28 s |
 | Status | decided | decided | preliminary | preliminary |
 
 The baud rate counts the symbols on the air, after coding. The two bands carry

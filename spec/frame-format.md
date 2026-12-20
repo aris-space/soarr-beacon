@@ -34,7 +34,7 @@ CCSDS 132.0-B-3, 4.1.2.
 | Bits | Field | Value |
 |---|---|---|
 | 2 | Version | 0 |
-| 10 | Spacecraft ID | `0x155` (341), TBD |
+| 10 | Spacecraft ID | TBD. The example uses `0x155` (341), a test value. |
 | 3 | Virtual channel ID | 1: the beacon has this channel for itself |
 | 1 | Operational control field flag | 0 |
 | 8 | Master channel frame count | counts all frames, modulo 256 |

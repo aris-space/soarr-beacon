@@ -17,7 +17,7 @@ every frame. The frames are the same on both bands.
 |---|---|---|---|---|
 | UHF safe mode | FSK | 1200 Bd | 223 B | Decided |
 | UHF nominal mode | FSK | 9600 Bd | 446 B | Decided |
-| S-band safe mode | BPSK | 300 Bd | 223 B | Preliminary |
+| S-band safe mode | BPSK | 600 Bd | 223 B | Preliminary |
 | S-band nominal mode | BPSK | 1200 Bd | 446 B | Preliminary |
 
 - **Safe mode:** one beacon with the essential data of every subsystem.
