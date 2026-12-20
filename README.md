@@ -17,7 +17,7 @@ every frame. The frames are the same on both bands.
 |---|---|---|---|---|
 | UHF safe mode | FSK | 1200 Bd | 223 B | Decided |
 | UHF nominal mode | FSK | 9600 Bd | 446 B | Decided |
-| S-band safe mode | BPSK | 300 Bd | 223 B | Preliminary |
+| S-band safe mode | BPSK | 600 Bd | 223 B | Preliminary |
 | S-band nominal mode | BPSK | 1200 Bd | 446 B | Preliminary |
 
 - **Safe mode:** one beacon with the essential data of every subsystem.
@@ -34,8 +34,11 @@ Frequencies are still to be announced.
 
 | Folder | Content | Status |
 |---|---|---|
-| [`proto/`](proto/soarr/beacon/v1/beacon.proto) | Beacon fields, with units and meaning | Draft |
-| `spec/` | Signals, frame format, SatYAML file for gr-satellites | Planned |
+| [`proto/`](proto/soarr/beacon/v1/beacon.proto) | The same fields as a protobuf schema | Draft |
+| [`spec/beacon-signals.md`](spec/beacon-signals.md) | How to receive the beacons | Draft |
+| [`spec/frame-format.md`](spec/frame-format.md) | What is in a frame, with an example | Draft |
+| [`spec/fields.md`](spec/fields.md) | Every beacon field, with unit and meaning | Draft |
+| `spec/satyaml/` | Configuration file for gr-satellites | Planned |
 | `python/` | Decoder: library and command line | Planned |
 | `test-vectors/` | Example frames with their decoded values | Planned |
 | [`tools/`](tools/) | Scripts used to maintain this repository | |
@@ -45,11 +48,12 @@ Frequencies are still to be announced.
 
 Edit [`beacon.proto`](proto/soarr/beacon/v1/beacon.proto) and, for arrays and
 8/16-bit integers, [`beacon.options`](proto/soarr/beacon/v1/beacon.options).
-Then check that every beacon still fits in its frame, using
-[uv](https://docs.astral.sh/uv/):
+Then, using [uv](https://docs.astral.sh/uv/), check that every beacon still fits
+in its frame and update the field list:
 
 ```
 uv run tools/budget.py
+uv run tools/gen_fields_doc.py
 ```
 
 Branch from `dev` and open a pull request into `dev`.
